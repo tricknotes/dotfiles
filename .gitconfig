@@ -27,6 +27,15 @@
 [color]
     ui = auto
 [push]
-    default = tracking
+	default = simple
+	autoSetupRemote = true
 [ghq]
     root = ~/src
+[rebase]
+	autosquash = true
+[init]
+	defaultBranch = main
+[credential "https://git.heroku.com"]
+	helper = !heroku git:credentials
+[branch]
+	autoSetupMerge = simple
