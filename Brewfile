@@ -130,6 +130,7 @@ brew "heroku/brew/heroku"
 cask "aws-vault-binary"
 # Terminal-based AI coding assistant
 cask "claude-code"
+cask "claude"
 # Google IME
 cask "google-japanese-ime"
 
