@@ -6,7 +6,7 @@ autoload -U colors
 colors
 
 EXIT_PROMPT="%(?.%?.%{%B%}%K{red}%?%{%k%}%{%b%}"
-PROMPT="   λ %{${fg[green]}%}%(!.#.:)%{${reset_color}%} "
+PROMPT="%{${fg[green]}%}%(!.#.$)%{${reset_color}%} "
 RPROMPT='[%~]$(vcs_info_with_color)$EXIT_PROMPT'
 
 # Aliases
@@ -18,7 +18,7 @@ alias o='open'
 alias r='rails'
 alias e='ember'
 alias vi='nvim'
-alias dc='docker-compose'
+alias dc='docker compose'
 alias reload='source ~/.zshrc'
 alias nom='npm cache clear && rm -rf node_modules && npm install'
 alias nombom='npm cache clear && bower cache clean && rm -rf node_modules bower_components && npm install && bower install'
@@ -145,3 +145,16 @@ if ls ~/.zsh.d > /dev/null 2>&1; then
 fi
 
 export PATH="$HOME/.yarn/bin:$PATH"
+
+# for pyenv
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - zsh)"
+
+# for git
+export PATH="$(brew --prefix git):$PATH"
+
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(~/.docker/completions $fpath)
+autoload -Uz compinit
+compinit

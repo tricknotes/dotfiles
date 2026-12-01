@@ -3,4 +3,4 @@
 --skip-spring
 --skip-action-cable
 --skip-test
---database=postgresql
+--database=sqlite3
