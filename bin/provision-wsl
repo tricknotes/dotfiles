@@ -124,5 +124,7 @@ elif ! diff -q <(tr -d '\r' <"$wslconfig") "$WSL_DIR/windows/.wslconfig" >/dev/n
   diff <(tr -d '\r' <"$wslconfig") "$WSL_DIR/windows/.wslconfig" || true
 fi
 
+"$ROOT/bin/setup"
+
 step "Done"
 systemctl --failed --no-legend

@@ -33,4 +33,6 @@ fi
 eval "$($BREW shellenv)"
 brew bundle --file "$MACOS_DIR/Brewfile"
 
+"$ROOT/bin/setup"
+
 step "Done"

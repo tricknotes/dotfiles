@@ -1,9 +1,6 @@
 My dotfiles.
 
-## Setup
-```
-$ bin/setup
-```
+Run the provision script for the platform. Each one sets up the platform and then runs `bin/setup`, which puts the dotfiles in the home directory the same way on every platform; run `bin/setup` on its own after adding a dotfile. All of them are safe to run again.
 
 ## macOS
 ```

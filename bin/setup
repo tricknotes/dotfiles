@@ -1,18 +1,61 @@
-ROOT=~/src/github.com/tricknotes/dotfiles/
+#!/bin/bash
+# Put the dotfiles in the home directory; the same on macOS and WSL. Run at the end
+# of bin/provision-macos and bin/provision-wsl, and on its own after adding a file
+# here. Safe to run again: it creates what is missing and leaves alone what a
+# machine has set up differently, printing the difference.
+set -euo pipefail
 
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+
+step() { printf '\n== %s\n' "$*"; }
+
+# Link dest to src unless dest already exists.
+link() {
+  local src=$ROOT/$1 dest=$2
+  if [[ $dest -ef $src ]]; then
+    return
+  fi
+  if [[ -e $dest || -L $dest ]]; then
+    echo "skipped $dest: it exists and is not $src"
+    return
+  fi
+  mkdir -p "$(dirname "$dest")"
+  ln -s "$src" "$dest"
+  echo "linked $dest"
+}
+
+# Copy src to dest unless dest already exists; a copy is meant to be edited per machine.
+copy() {
+  local src=$ROOT/$1 dest=$2
+  if [[ $dest -ef $src ]] || cmp -s "$src" "$dest" 2>/dev/null; then
+    return
+  fi
+  if [[ -e $dest ]]; then
+    echo "$dest differs from $1:"
+    diff "$dest" "$src" || true
+    return
+  fi
+  cp "$src" "$dest"
+  echo "copied $dest"
+}
+
+step "Links"
+link .zshrc ~/.zshrc
+link .gitconfig ~/.gitconfig # machine-specific settings: ~/.gitconfig.local
 # Neovim reads ~/.config/nvim/init.vim, not ~/.vimrc
-mkdir -p ~/.config/nvim
-ln -s $ROOT/.vimrc ~/.config/nvim/init.vim
-ln -s $ROOT/.zshrc ~/.zshrc
-ln -s $ROOT/.gitconfig ~/.gitconfig  # machine-specific settings: ~/.gitconfig.local
-mkdir -p ~/.claude
-ln -s $ROOT/claude/CLAUDE.md ~/.claude/CLAUDE.md
+link .vimrc ~/.config/nvim/init.vim
+link claude/CLAUDE.md ~/.claude/CLAUDE.md
 
-# https://github.com/junegunn/vim-plug#neovim
-curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
+step "Copies"
+copy .lv ~/.lv
+copy .irbrc ~/.irbrc
+copy .railsrc ~/.railsrc
+
+step "Neovim plugins"
+plug_vim=~/.local/share/nvim/site/autoload/plug.vim
+if [[ ! -f $plug_vim ]]; then
+  # https://github.com/junegunn/vim-plug#neovim
+  curl -fLo "$plug_vim" --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+fi
 nvim --headless +'PlugInstall --sync' +qa
-
-cp $ROOT/.lv ~/.lv
-cp $ROOT/.irbrc ~/.irbrc
-cp $ROOT/.railsrc ~/.railsrc
