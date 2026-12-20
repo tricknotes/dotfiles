@@ -12,9 +12,7 @@ RPROMPT='[%~]$(vcs_info_with_color)$EXIT_PROMPT'
 # Aliases
 alias be='bundle exec'
 alias g='git'
-alias ls='ls -G'
 alias n='npm'
-alias o='open'
 alias r='rails'
 alias e='ember'
 alias vi='nvim'
@@ -103,6 +101,15 @@ function vcs_info_with_color() {
   fi
 }
 
+# Homebrew: Apple Silicon, Intel macOS, Linux
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  if [[ -x $brew_bin ]]; then
+    eval "$($brew_bin shellenv)"
+    break
+  fi
+done
+unset brew_bin
+
 # pinentry-curses / pinentry-tty はこの端末からパスフレーズを読む
 export GPG_TTY=$TTY
 
@@ -153,12 +160,18 @@ function pass_run() {
 
 # Others
 ## rbenv
-if which rbenv > /dev/null 2>&1; then
+if (( $+commands[rbenv] )); then
   eval "$(rbenv init - zsh)"
 fi
+## pyenv
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+if (( $+commands[pyenv] )); then
+  eval "$(pyenv init - zsh)"
+fi
 ## z
-if [ `brew --prefix z 2> /dev/null` ]; then
-  . `brew --prefix z`/etc/profile.d/z.sh
+if [[ -n $HOMEBREW_PREFIX && -r $HOMEBREW_PREFIX/etc/profile.d/z.sh ]]; then
+  source $HOMEBREW_PREFIX/etc/profile.d/z.sh
 fi
 ## Go
 export GOPATH=~
@@ -167,42 +180,50 @@ PATH=$PATH:$GOPATH/bin
 export EDITOR=nvim # not `vi`
 ## Packages installed via brew
 export PATH=/usr/local/bin:$PATH
+export PATH="$HOME/.yarn/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
-# Competition
-fpath=(`brew --prefix`/share/zsh/site-functions $fpath)
-zstyle ':completion:*:default' menu select=2
-if [ `brew --prefix zsh-completions 2> /dev/null` ]; then
-  fpath=(`brew --prefix`/share/zsh-completions $fpath)
+# Per-OS and WSL settings. Loaded before compinit so that they can extend fpath.
+# DOTFILES is the repository this file is symlinked from.
+DOTFILES=${${(%):-%x}:A:h}
+case $OSTYPE in
+  darwin*) source $DOTFILES/zsh/darwin.zsh ;;
+  linux*)  source $DOTFILES/zsh/linux.zsh ;;
+esac
+if [[ -n $WSL_DISTRO_NAME ]]; then
+  source $DOTFILES/zsh/wsl.zsh
 fi
-if which ghq > /dev/null 2>&1; then
+
+# Completion
+if [[ -n $HOMEBREW_PREFIX ]]; then
+  fpath=($HOMEBREW_PREFIX/share/zsh/site-functions $fpath)
+  if [[ -d $HOMEBREW_PREFIX/share/zsh-completions ]]; then
+    fpath=($HOMEBREW_PREFIX/share/zsh-completions $fpath)
+  fi
+fi
+zstyle ':completion:*:default' menu select=2
+if [[ -d $GOPATH/src/github.com/motemen/ghq/zsh ]]; then
   fpath=($GOPATH/src/github.com/motemen/ghq/zsh $fpath)
 fi
-autoload -U compinit
+# Docker Desktop's CLI completions
+if [[ -d ~/.docker/completions ]]; then
+  fpath=(~/.docker/completions $fpath)
+fi
+# Completions installed per user (e.g. sentry's _sentry)
+fpath=($HOME/.local/share/zsh/site-functions $fpath)
+autoload -Uz compinit
 compinit
 
 zstyle ':completion:*' list-colors 'di=34' 'ln=35' 'so=32' 'ex=31' 'bd=46;34' 'cd=43;34'
 
 # direnv
-if which direnv > /dev/null 2>&1; then
+if (( $+commands[direnv] )); then
   eval "$(direnv hook zsh)"
 fi
 
-# for my local config
-if ls ~/.zsh.d > /dev/null 2>&1; then
-  source ~/.zsh.d/*
-fi
+# Settings for this machine only, kept out of the repository
+for f in ~/.zsh.d/*(N.); do
+  source "$f"
+done
+unset f
 
-export PATH="$HOME/.yarn/bin:$PATH"
-
-# for pyenv
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init - zsh)"
-
-# for git
-export PATH="$(brew --prefix git):$PATH"
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(~/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
