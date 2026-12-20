@@ -103,6 +103,54 @@ function vcs_info_with_color() {
   fi
 }
 
+# pinentry-curses / pinentry-tty はこの端末からパスフレーズを読む
+export GPG_TTY=$TTY
+
+# pass の <dir> 以下の各エントリを、ファイル名を大文字にした環境変数にしてコマンドを実行する。
+# 値はサブシェルの環境にだけ置き、ファイルには書き出さない。
+# コマンドを 1 つの文字列で渡したときは、`&&` などを使えるようにシェルとして解釈する。
+function pass_run() {
+  emulate -L zsh
+
+  if (( $# < 2 )); then
+    print -u2 "使用法: pass_run <pass のディレクトリ> <コマンド...>"
+    print -u2 "例: pass_run my-app bin/rails server"
+    print -u2 "例: pass_run my-app \"docker compose up -d && docker compose logs -f\""
+    return 1
+  fi
+
+  local store=${PASSWORD_STORE_DIR:-$HOME/.password-store}
+  local dir=${1%/}; shift
+  if [[ ! -d $store/$dir ]]; then
+    print -u2 "エラー: ディレクトリが見つかりません: $store/$dir"
+    return 1
+  fi
+
+  (
+    local file entry name value
+    for file in $store/$dir/**/*.gpg(N.); do
+      entry=${${file#$store/}%.gpg}
+      name=${${entry:t}:u}
+      if [[ ! $name =~ '^[A-Z_][A-Z0-9_]*$' ]]; then
+        print -u2 "エラー: 環境変数名にできません: $entry"
+        exit 1
+      fi
+      if ! value=$(pass show "$entry"); then
+        print -u2 "エラー: 復号できません: $entry"
+        exit 1
+      fi
+      export "$name=${value//$'\r'/}"
+      print -u2 "✅ $entry -> $name"
+    done
+
+    if (( $# == 1 )); then
+      eval "$1"
+    else
+      "$@"
+    fi
+  )
+}
+
 # Others
 ## rbenv
 if which rbenv > /dev/null 2>&1; then
