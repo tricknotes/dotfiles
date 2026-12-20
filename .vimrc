@@ -1,6 +1,5 @@
 call plug#begin()
 
-Plug 'editorconfig/editorconfig-vim'
 Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && yarn install' }
 Plug 'jonathanfilip/vim-lucius'
 Plug 'joukevandermaas/vim-ember-hbs'
@@ -9,7 +8,7 @@ Plug 'kana/vim-textobj-indent'
 Plug 'kana/vim-textobj-user'
 Plug 'neoclide/coc.nvim', {'branch': 'release', 'do': 'yarn install --frozen-lockfile'}
 Plug 'nvim-lua/plenary.nvim'
-Plug 'nvim-telescope/telescope.nvim', { 'tag': '0.1.0' }
+Plug 'nvim-telescope/telescope.nvim', { 'tag': 'v*' }
 Plug 'rhysd/vim-textobj-ruby'
 Plug 'tpope/vim-bundler'
 Plug 'tpope/vim-eunuch'
@@ -33,7 +32,6 @@ set shiftwidth=2
 set noswapfile
 
 let g:coc_global_extensions = [
-  \ 'coc-solargraph',
   \ 'coc-actions',
   \ 'coc-tsserver',
   \ 'coc-css',
@@ -44,6 +42,11 @@ let g:coc_global_extensions = [
   \ 'coc-ember',
   \ 'coc-markmap'
 \ ]
+
+" coc-solargraph reports an error on every Ruby file when it cannot start solargraph
+if executable('solargraph')
+  call add(g:coc_global_extensions, 'coc-solargraph')
+endif
 
 " Remap keys for gotos
 nmap <silent> gd <Plug>(coc-definition)
