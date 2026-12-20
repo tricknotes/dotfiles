@@ -1,41 +1,54 @@
+# Shared by macOS and WSL. Machine-specific settings (signing key, maintained
+# repositories) go in ~/.gitconfig.local, included at the end.
 [user]
-    name = Ryunosuke Sato
-    email = tricknotes.rs@gmail.com
+	name = Ryunosuke Sato
+	email = tricknotes.rs@gmail.com
 [alias]
-    a = add -p
-    s = status
-    c = commit -v
-    ck = checkout
-    df = diff
-    bc = branch
-    lo = log --pretty=oneline --graph
-    fixup = commit --amend --no-edit
-    rclean = "!for branch in `git branch -r`; do git branch -rd $branch 2>/dev/null; done"
-    home = "!if test \"$1\"; then remote=$1; else remote=origin; fi; \
-      git remote show $remote -n | \
-      grep 'Fetch URL' | \
-      sed -E 's/^[[:space:]]+Fetch URL:[[:space:]]| \\(fetch\\)$//g' | \
-      ruby -e 'STDIN.each {|line| \
-        line = if line[%(@)]; \
-          line.sub(/:/, %(/)).sub(/^.+@|/, %(http://)); \
-        else \
-          line.sub(/^(git|http|https):/, %(http:)); \
-        end; \
-        puts line.sub(/\\.git$/, %()) \
-      }' | \
-      ruby -e 'STDIN.each {|url| `open #{url}` }'"
+	a = add -p
+	s = status
+	c = commit -v
+	ck = checkout
+	df = diff
+	bc = branch
+	lo = log --pretty=oneline --graph
+	fixup = commit --amend --no-edit
+	rclean = "!for branch in `git branch -r`; do git branch -rd $branch 2>/dev/null; done"
+	home = !gh browse
 [color]
-    ui = auto
+	ui = auto
+[core]
+	safecrlf = true
+	excludesFile = ~/src/github.com/tricknotes/dotfiles/global.gitignore
+[init]
+	defaultBranch = main
 [push]
 	default = simple
 	autoSetupRemote = true
-[ghq]
-    root = ~/src
+	useForceIfIncludes = true
+[fetch]
+	prune = true
 [rebase]
 	autosquash = true
-[init]
-	defaultBranch = main
-[credential "https://git.heroku.com"]
-	helper = !heroku git:credentials
+	autoStash = true
+	updateRefs = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+[rerere]
+	enabled = true
 [branch]
 	autoSetupMerge = simple
+	sort = -committerdate
+[credential "https://git.heroku.com"]
+	helper = !heroku git:credentials
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+[ghq]
+	root = ~/src
+[include]
+	path = ~/.gitconfig.local
