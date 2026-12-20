@@ -30,7 +30,6 @@ brew "docker-compose"
 brew "node"
 brew "rbenv"
 brew "openssl@3"
-brew "rbspy"
 
 # Cloud and CI
 brew "awscli"
@@ -41,10 +40,8 @@ brew "pinact"
 
 # Secrets
 brew "pwgen"
-brew "sops"
 
 # AI agents
-brew "gemini-cli"
 cask "claude-code"
 cask "claude"
 
@@ -52,7 +49,6 @@ cask "claude"
 brew "coreutils"
 brew "exiftool"
 brew "fd"
-brew "ffmpeg"
 brew "jq"
 brew "mkcert"
 brew "nkf"
@@ -68,7 +64,5 @@ cask "google-japanese-ime"
 
 # Global npm packages
 npm "corepack"
-npm "npm-check-updates"
 npm "pnpm"
-npm "redoc-cli"
 npm "yarn"
