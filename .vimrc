@@ -32,7 +32,6 @@ set shiftwidth=2
 set noswapfile
 
 let g:coc_global_extensions = [
-  \ 'coc-solargraph',
   \ 'coc-actions',
   \ 'coc-tsserver',
   \ 'coc-css',
@@ -43,6 +42,11 @@ let g:coc_global_extensions = [
   \ 'coc-ember',
   \ 'coc-markmap'
 \ ]
+
+" coc-solargraph reports an error on every Ruby file when it cannot start solargraph
+if executable('solargraph')
+  call add(g:coc_global_extensions, 'coc-solargraph')
+endif
 
 " Remap keys for gotos
 nmap <silent> gd <Plug>(coc-definition)
