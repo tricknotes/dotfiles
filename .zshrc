@@ -58,14 +58,17 @@ function vcs_info_with_color() {
 # again here after ~/.zprofile, and in shells started from another shell.
 typeset -U path
 
-# Homebrew: Apple Silicon, Intel macOS, Linux
-for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
-  if [[ -x $brew_bin ]]; then
-    eval "$($brew_bin shellenv)"
-    break
-  fi
-done
-unset brew_bin
+# Homebrew: Apple Silicon, Intel macOS, Linux. Skipped when ~/.zprofile or the parent
+# shell has already run brew shellenv, which exports everything it sets.
+if [[ -z $HOMEBREW_PREFIX || ${path[(Ie)$HOMEBREW_PREFIX/bin]} -eq 0 ]]; then
+  for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [[ -x $brew_bin ]]; then
+      eval "$($brew_bin shellenv)"
+      break
+    fi
+  done
+  unset brew_bin
+fi
 
 # pinentry-curses / pinentry-tty はこの端末からパスフレーズを読む
 export GPG_TTY=$TTY
@@ -115,16 +118,34 @@ function pass_run() {
   )
 }
 
+# Source the script an init command prints (rbenv init, direnv hook, ...), kept in
+# ~/.cache/zsh and printed again only when the command's resolved path (it changes
+# with each Homebrew upgrade) or the arguments change. Running these commands is
+# most of the startup time otherwise.
+function source_init_cached {
+  local name=$1; shift
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/$name.zsh
+  local key="${commands[$1]:A} $*"
+  if [[ ! -s $cache || ! -s $cache.key || "$(<$cache.key)" != "$key" ]]; then
+    mkdir -p ${cache:h}
+    "$@" >| $cache || return
+    print -r -- "$key" >| $cache.key
+  fi
+  source $cache
+}
+
 # Others
+# --no-rehash: rebuilding the shims takes longer than the rest of startup, and both
+# tools already rehash after installing a version or a gem/package with a command.
 ## rbenv
 if (( $+commands[rbenv] )); then
-  eval "$(rbenv init - zsh)"
+  source_init_cached rbenv rbenv init - --no-rehash zsh
 fi
 ## pyenv
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && path=($PYENV_ROOT/bin $path)
 if (( $+commands[pyenv] )); then
-  eval "$(pyenv init - zsh)"
+  source_init_cached pyenv pyenv init - --no-rehash zsh
 fi
 ## z
 if [[ -n $HOMEBREW_PREFIX && -r $HOMEBREW_PREFIX/etc/profile.d/z.sh ]]; then
@@ -169,13 +190,21 @@ fi
 # Completions installed per user (e.g. sentry's _sentry)
 fpath=($HOME/.local/share/zsh/site-functions $fpath)
 autoload -Uz compinit
-compinit
+# The full check (insecure directories, new completion functions) runs once a day;
+# otherwise compinit -C loads the saved dump as it is.
+zcompdump_fresh=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24))
+if (( $#zcompdump_fresh )); then
+  compinit -C
+else
+  compinit
+fi
+unset zcompdump_fresh
 
 zstyle ':completion:*' list-colors 'di=34' 'ln=35' 'so=32' 'ex=31' 'bd=46;34' 'cd=43;34'
 
 # direnv
 if (( $+commands[direnv] )); then
-  eval "$(direnv hook zsh)"
+  source_init_cached direnv direnv hook zsh
 fi
 
 # fzf: Ctrl-R history, Ctrl-T files, Alt-C directories
@@ -184,7 +213,7 @@ if (( $+commands[fzf] )); then
   # zle option it saved and prints "can't change option: zle"; there is nothing to
   # bind keys for there anyway.
   if { : >/dev/tty } 2>/dev/null; then
-    source <(fzf --zsh)
+    source_init_cached fzf fzf --zsh
   fi
   if (( $+commands[fd] )); then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
