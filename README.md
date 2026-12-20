@@ -5,6 +5,13 @@ My dotfiles.
 $ bin/setup
 ```
 
+## macOS
+```
+$ bin/provision-macos
+```
+
+Installs Homebrew if missing and the packages in `Brewfile`. Run it again after changing `Brewfile`.
+
 ## WSL (Ubuntu)
 ```
 $ bin/provision-wsl

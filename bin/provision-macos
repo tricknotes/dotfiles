@@ -1,0 +1,35 @@
+#!/bin/bash
+# Provision macOS: Homebrew and the packages in Brewfile. Safe to run again;
+# brew bundle installs only what is missing from Brewfile.
+#
+# Run as the normal user (not with sudo).
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+
+if [[ $EUID -eq 0 ]]; then
+  echo "Run as the normal user, not with sudo: Homebrew refuses to run as root." >&2
+  exit 1
+fi
+if [[ $(uname -s) != Darwin ]]; then
+  echo "This script is for macOS only." >&2
+  exit 1
+fi
+
+step() { printf '\n== %s\n' "$*"; }
+
+step "Homebrew"
+# https://docs.brew.sh/Installation: /opt/homebrew on Apple Silicon, /usr/local on Intel
+if [[ $(uname -m) == arm64 ]]; then
+  BREW=/opt/homebrew/bin/brew
+else
+  BREW=/usr/local/bin/brew
+fi
+if [[ ! -x $BREW ]]; then
+  # https://brew.sh
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$($BREW shellenv)"
+brew bundle --file "$ROOT/Brewfile"
+
+step "Done"
