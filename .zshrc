@@ -31,9 +31,12 @@ HISTFILE=~/.zsh_history
 HISTSIZE=10000000
 SAVEHIST=$HISTSIZE
 setopt extended_history
-setopt hist_ignore_dups
+setopt hist_ignore_all_dups
 setopt hist_ignore_space
-setopt inc_append_history
+setopt hist_reduce_blanks
+# Shares history between running shells. zshoptions(1) treats it, INC_APPEND_HISTORY
+# and INC_APPEND_HISTORY_TIME as mutually exclusive.
+setopt share_history
 
 # VSC
 autoload -Uz add-zsh-hook
@@ -171,9 +174,45 @@ if (( $+commands[direnv] )); then
   eval "$(direnv hook zsh)"
 fi
 
+# fzf: Ctrl-R history, Ctrl-T files, Alt-C directories
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+  if (( $+commands[fd] )); then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+  fi
+  # Ctrl-]: cd to a repository cloned with ghq
+  if (( $+commands[ghq] )); then
+    function fzf-ghq-cd {
+      local dir
+      dir=$(ghq list --full-path | fzf --scheme=path) || { zle reset-prompt; return }
+      BUFFER="cd ${(q)dir}"
+      zle accept-line
+    }
+    zle -N fzf-ghq-cd
+    bindkey -M emacs '^]' fzf-ghq-cd
+    bindkey -M viins '^]' fzf-ghq-cd
+  fi
+fi
+
+# delta: syntax-highlighted diffs for git, where it is installed
+if (( $+commands[delta] )); then
+  export GIT_PAGER=delta
+fi
+
 # Settings for this machine only, kept out of the repository
 for f in ~/.zsh.d/*(N.); do
   source "$f"
 done
 unset f
 
+# Suggestions from history, accepted with the right arrow key
+if [[ -n $HOMEBREW_PREFIX && -r $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+# Must come last: it wraps the widgets defined before it.
+# https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/INSTALL.md
+if [[ -n $HOMEBREW_PREFIX && -r $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi
