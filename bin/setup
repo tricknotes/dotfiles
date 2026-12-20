@@ -42,8 +42,7 @@ copy() {
 step "Links"
 link .zshrc ~/.zshrc
 link .gitconfig ~/.gitconfig # machine-specific settings: ~/.gitconfig.local
-# Neovim reads ~/.config/nvim/init.vim, not ~/.vimrc
-link .vimrc ~/.config/nvim/init.vim
+link .vimrc ~/.config/nvim/init.vim # Neovim reads ~/.config/nvim/init.vim, not ~/.vimrc
 link claude/CLAUDE.md ~/.claude/CLAUDE.md
 
 step "Copies"
@@ -55,7 +54,6 @@ step "Neovim plugins"
 plug_vim=~/.local/share/nvim/site/autoload/plug.vim
 if [[ ! -f $plug_vim ]]; then
   # https://github.com/junegunn/vim-plug#neovim
-  curl -fLo "$plug_vim" --create-dirs \
-    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+  curl -fLo "$plug_vim" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 fi
 nvim --headless +'PlugInstall --sync' +qa
