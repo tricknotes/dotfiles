@@ -2,98 +2,71 @@
 
 tap "heroku/brew", trusted: true
 
-# Official Amazon AWS command-line interface
-brew "awscli"
-# Official command-line tool for CircleCI
-brew "circleci"
-# Container runtimes on MacOS (and Linux) with minimal setup
-brew "colima", restart_service: :changed
-# GNU File, Shell, and Text utilities
-brew "coreutils"
-# Load/unload environment variables based on $PWD
-brew "direnv"
-# Pack, ship and run any application as a lightweight container
-brew "docker"
-# Docker CLI plugin for extended build capabilities with BuildKit
-brew "docker-buildx"
-# Isolated development environments using Docker
-brew "docker-compose"
-# Perl lib for reading and writing EXIF metadata
-brew "exiftool"
-# Simple, fast and user-friendly alternative to find
-brew "fd"
-# Play, record, convert, and stream select audio and video codecs
-brew "ffmpeg"
-# Command-line fuzzy finder written in Go
-brew "fzf"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
-# GitHub command-line tool
-brew "gh"
-# Remote repository management made easy
-brew "ghq"
-# Distributed revision control system
-brew "git"
-# Syntax-highlighting pager for git and diff output
-brew "git-delta"
-# Lightweight and flexible command-line JSON processor
-brew "jq"
-# Powerful multi-lingual file viewer/grep
-brew "lv"
-# Simple tool to make locally trusted development certificates
-brew "mkcert"
-# Ambitious Vim-fork focused on extensibility and agility
+# Shell and editor
 brew "neovim"
-# Network Kanji code conversion Filter (NKF)
-brew "nkf"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@3"
-# Simplistic interactive filtering tool
-brew "peco"
-# Pins GitHub Actions to full hashes and versions
-brew "pinact"
-# Password generator
-brew "pwgen"
-# Ruby version manager
-brew "rbenv"
-# Sampling profiler for Ruby
-brew "rbspy"
-# Search tool like grep and The Silver Searcher
-brew "ripgrep"
-# Editor of encrypted files
-brew "sops"
-# Text interface for Git repositories
-brew "tig"
-# Display directories as trees (with optional color/HTML output)
-brew "tree"
-# Executes a program periodically, showing output fullscreen
-brew "watch"
-# Internet file retriever
-brew "wget"
-# Linter for YAML files
-brew "yamllint"
-# Process YAML, JSON, XML, CSV and properties documents from the CLI
-brew "yq"
-# Tracks most-used directories to make cd smarter
 brew "z"
-# Additional completion definitions for zsh
+brew "fzf"
+brew "peco"
+brew "direnv"
+brew "lv"
 brew "zsh-completions"
-# Fish-like fast/unobtrusive autosuggestions for zsh
 brew "zsh-autosuggestions"
-# Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
-# Everything you need to get started with Heroku
-brew "heroku/brew/heroku"
-# Securely stores and accesses AWS credentials in a development environment
+
+# Git
+brew "git"
+brew "gh"
+brew "ghq"
+brew "tig"
+brew "git-delta"
+
+# Docker: colima runs the engine in a VM
+brew "colima", restart_service: :changed
+brew "docker"
+brew "docker-buildx"
+brew "docker-compose"
+
+# Languages: rbenv builds Ruby against openssl@3
+brew "node"
+brew "rbenv"
+brew "openssl@3"
+brew "rbspy"
+
+# Cloud and CI
+brew "awscli"
 cask "aws-vault-binary"
-# Terminal-based AI coding assistant
+brew "circleci"
+brew "heroku/brew/heroku"
+brew "pinact"
+
+# Secrets
+brew "pwgen"
+brew "sops"
+
+# AI agents
+brew "gemini-cli"
 cask "claude-code"
 cask "claude"
-# Google IME
+
+# Tools
+brew "coreutils"
+brew "exiftool"
+brew "fd"
+brew "ffmpeg"
+brew "jq"
+brew "mkcert"
+brew "nkf"
+brew "ripgrep"
+brew "tree"
+brew "watch"
+brew "wget"
+brew "yamllint"
+brew "yq"
+
+# Japanese input
 cask "google-japanese-ime"
 
+# Global npm packages
 npm "corepack"
 npm "npm-check-updates"
 npm "pnpm"
