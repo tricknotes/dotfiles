@@ -1,0 +1,128 @@
+#!/bin/bash
+# Provision Ubuntu on WSL: apt baseline, Homebrew packages, Docker Engine as a
+# root systemd service, and WSL settings. Safe to run again; it only changes
+# what differs from wsl/ in this repository.
+#
+# Run as the normal user (not with sudo); it asks for the sudo password itself.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+WSL_DIR=$ROOT/wsl
+BREW_PREFIX=/home/linuxbrew/.linuxbrew
+BREW=$BREW_PREFIX/bin/brew
+
+if [[ $EUID -eq 0 ]]; then
+  echo "Run as the normal user, not with sudo: Homebrew refuses to run as root." >&2
+  exit 1
+fi
+if [[ -z ${WSL_DISTRO_NAME:-} ]]; then
+  echo "This script is for WSL only." >&2
+  exit 1
+fi
+
+step() { printf '\n== %s\n' "$*"; }
+
+# Copy src to dest only when the contents differ; returns 0 when it changed something.
+install_file() {
+  local src=$1 dest=$2 mode=$3
+  if sudo cmp -s "$src" "$dest" 2>/dev/null; then
+    return 1
+  fi
+  sudo install -D -m "$mode" "$src" "$dest"
+  echo "updated $dest"
+}
+
+step "apt: packages this setup relies on"
+# Homebrew prerequisites: https://docs.brew.sh/Homebrew-on-Linux#requirements
+# git only until Homebrew's git is installed; it is removed again below.
+apt_packages=(build-essential procps curl file iptables
+  openssh-client unattended-upgrades ubuntu-release-upgrader-core bubblewrap)
+[[ -x $BREW ]] || apt_packages+=(git)
+sudo apt-get update -q
+sudo apt-get install -y -q "${apt_packages[@]}"
+sudo apt-mark manual "${apt_packages[@]}" >/dev/null
+
+step "Homebrew"
+if [[ ! -x $BREW ]]; then
+  # https://brew.sh
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$($BREW shellenv)"
+brew bundle --file "$WSL_DIR/Brewfile"
+
+step "Login shell: Homebrew zsh"
+zsh_path=$BREW_PREFIX/bin/zsh
+grep -qxF "$zsh_path" /etc/shells || echo "$zsh_path" | sudo tee -a /etc/shells >/dev/null
+if [[ $(getent passwd "$USER" | cut -d: -f7) != "$zsh_path" ]]; then
+  sudo chsh -s "$zsh_path" "$USER"
+fi
+
+step "Docker Engine"
+sudo groupadd -f docker
+if ! grep -qw docker <<<"$(id -nG "$USER")"; then
+  sudo usermod -aG docker "$USER"
+  echo "added $USER to the docker group (takes effect in a new login)"
+fi
+docker_changed=false
+install_file "$WSL_DIR/etc/docker/daemon.json" /etc/docker/daemon.json 0644 && docker_changed=true
+install_file "$WSL_DIR/etc/systemd/system/sh.brew.docker-engine.service.d/override.conf" \
+  /etc/systemd/system/sh.brew.docker-engine.service.d/override.conf 0644 && docker_changed=true
+if [[ ! -f /usr/lib/systemd/system/sh.brew.docker-engine.service ]]; then
+  # brew writes the unit file and enables it; HOME keeps brew on this user's cache.
+  sudo --preserve-env=HOME "$BREW" services start docker-engine
+  docker_changed=true
+fi
+sudo systemctl daemon-reload
+if $docker_changed; then
+  sudo systemctl restart sh.brew.docker-engine.service
+fi
+sudo systemctl enable --quiet sh.brew.docker-engine.service
+
+# The docker CLI finds Homebrew's compose and buildx plugins only through this setting.
+docker_config=$HOME/.docker/config.json
+plugins_dir=$BREW_PREFIX/lib/docker/cli-plugins
+mkdir -p "$(dirname "$docker_config")"
+[[ -s $docker_config ]] || echo '{}' >"$docker_config"
+if ! jq -e --arg d "$plugins_dir" '(.cliPluginsExtraDirs // []) | index($d)' "$docker_config" >/dev/null; then
+  tmp=$(mktemp)
+  jq --arg d "$plugins_dir" '.cliPluginsExtraDirs = ((.cliPluginsExtraDirs // []) + [$d])' "$docker_config" >"$tmp"
+  mv "$tmp" "$docker_config"
+  echo "updated $docker_config"
+fi
+
+step "Weekly Docker prune"
+install_file "$WSL_DIR/usr/local/sbin/docker-weekly-prune" /usr/local/sbin/docker-weekly-prune 0755 || true
+install_file "$WSL_DIR/etc/systemd/system/docker-weekly-prune.service" /etc/systemd/system/docker-weekly-prune.service 0644 || true
+install_file "$WSL_DIR/etc/systemd/system/docker-weekly-prune.timer" /etc/systemd/system/docker-weekly-prune.timer 0644 || true
+sudo systemctl daemon-reload
+sudo systemctl enable --now --quiet docker-weekly-prune.timer
+
+step "Remove ubuntu-wsl and what it pulls in"
+# ubuntu-wsl is a metapackage: snapd, wsl-pro-service, landscape-client, cloud-init,
+# motd and many tools come with it. Homebrew provides the commands used here,
+# so the apt git and vim go too (root keeps vim.tiny).
+if [[ $(dpkg-query -W -f='${db:Status-Abbrev}' ubuntu-wsl 2>/dev/null) == ii* ]]; then
+  sudo apt-get purge --autoremove -y ubuntu-wsl git vim
+fi
+if systemctl is-enabled --quiet motd-news.timer 2>/dev/null; then
+  sudo systemctl disable --now motd-news.timer
+fi
+
+step "WSL settings"
+if install_file "$WSL_DIR/etc/wsl.conf" /etc/wsl.conf 0644; then
+  echo "/etc/wsl.conf changed: run 'wsl --shutdown' from Windows to apply it"
+fi
+win_profile=$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')
+wslconfig=$(wslpath "$win_profile")/.wslconfig
+if [[ ! -f $wslconfig ]]; then
+  # Windows reads this file with CRLF line endings.
+  sed 's/$/\r/' "$WSL_DIR/windows/.wslconfig" >"$wslconfig"
+  echo "created $wslconfig: run 'wsl --shutdown' from Windows to apply it"
+elif ! diff -q <(tr -d '\r' <"$wslconfig") "$WSL_DIR/windows/.wslconfig" >/dev/null; then
+  # Machine-specific values such as memory may differ on purpose, so it is not overwritten.
+  echo "$wslconfig differs from wsl/windows/.wslconfig:"
+  diff <(tr -d '\r' <"$wslconfig") "$WSL_DIR/windows/.wslconfig" || true
+fi
+
+step "Done"
+systemctl --failed --no-legend

@@ -1,0 +1,42 @@
+# Homebrew packages for WSL (Ubuntu). Applied by bin/provision-wsl with `brew bundle`.
+
+# Shell and editor
+brew "zsh"
+brew "neovim"
+brew "z"
+brew "fzf"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "lv"
+
+# Git
+brew "git"
+brew "gh"
+brew "ghq"
+brew "tig"
+brew "git-delta"
+
+# Docker: dockerd runs as a root systemd service (see bin/provision-wsl)
+brew "docker"
+brew "docker-buildx"
+brew "docker-compose"
+brew "docker-engine"
+
+# Secrets
+brew "pass"
+brew "paperkey"
+brew "pwgen"
+
+# Tools
+brew "bat"
+brew "fd"
+brew "gcc"
+brew "heroku"
+brew "jq"
+brew "lsof"
+brew "pinact"
+brew "ripgrep"
+brew "rsync"
+brew "wget"
+brew "wl-clipboard"
+brew "zip"

@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly Docker prune
+After=sh.brew.docker-engine.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/docker-weekly-prune

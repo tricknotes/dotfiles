@@ -1,0 +1,8 @@
+[Unit]
+Description=Run docker-weekly-prune every Monday
+[Timer]
+OnCalendar=Mon *-*-* 12:00
+Persistent=true
+RandomizedDelaySec=30m
+[Install]
+WantedBy=timers.target

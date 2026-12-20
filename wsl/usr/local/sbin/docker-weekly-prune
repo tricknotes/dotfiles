@@ -1,0 +1,19 @@
+#!/bin/bash
+# 週次: 古くて未使用の Docker データを削除（DB 系ボリュームは残す）
+D=/home/linuxbrew/.linuxbrew/bin/docker
+$D info >/dev/null 2>&1 || { echo "dockerd 停止中のためスキップ"; exit 0; }
+echo "before: $(df -h --output=used / | tail -1)"
+$D container prune -f --filter until=168h | tail -1      # 停止して7日以上のコンテナ
+$D image prune -af --filter until=336h | tail -1         # 未使用かつ作成14日以上前のイメージ
+$D builder prune -af --filter until=168h | tail -1       # 7日以上使っていないビルドキャッシュ
+KEEP='(postgres|db_data|db-data|mysql|redis|caddy_data)'
+now=$(date +%s); n=0
+for v in $($D volume ls -q --filter dangling=true); do  # どのコンテナにも使われていないボリューム
+  [[ "$v" =~ $KEEP ]] && continue
+  c=$($D volume inspect -f '{{.CreatedAt}}' "$v" 2>/dev/null) || continue
+  t=$(date -d "$c" +%s 2>/dev/null) || continue
+  if [ $((now - t)) -gt $((14*86400)) ] && $D volume rm "$v" >/dev/null 2>&1; then n=$((n+1)); fi
+done
+echo "volumes removed: $n"
+fstrim -v /                                               # 後の圧縮が効くように空きを通知
+echo "after: $(df -h --output=used / | tail -1)"

@@ -1,0 +1,5 @@
+[wsl2]
+memory=10GB
+# Mirrored: share the Windows network interfaces (LAN, VPN, IPv6, localhost both ways).
+# https://learn.microsoft.com/en-us/windows/wsl/networking#mirrored-mode-networking
+networkingMode=mirrored
