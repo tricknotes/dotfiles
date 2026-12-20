@@ -7,6 +7,10 @@ function o {
   explorer.exe "$(wslpath -w "${1:-.}")"
 }
 
+# Open URLs (gh browse, Python's webbrowser, ...) in the Windows default browser.
+# wslu's wslview is discontinued upstream; explorer.exe exits 1 even on success.
+export BROWSER='rundll32.exe url.dll,FileProtocolHandler'
+
 # Every Windows directory in PATH costs several ms whenever zsh looks up a command
 # that does not exist (vcs_info probes for `stg` at each prompt in a git repository),
 # so keep only the ones whose commands are used from here.
