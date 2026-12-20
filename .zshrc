@@ -180,7 +180,12 @@ fi
 
 # fzf: Ctrl-R history, Ctrl-T files, Alt-C directories
 if (( $+commands[fzf] )); then
-  source <(fzf --zsh)
+  # Without a terminal (`zsh -i -c` run by a tool), the script fails to restore the
+  # zle option it saved and prints "can't change option: zle"; there is nothing to
+  # bind keys for there anyway.
+  if { : >/dev/tty } 2>/dev/null; then
+    source <(fzf --zsh)
+  fi
   if (( $+commands[fd] )); then
     export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
     export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
