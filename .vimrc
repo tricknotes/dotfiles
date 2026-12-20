@@ -9,7 +9,7 @@ Plug 'kana/vim-textobj-indent'
 Plug 'kana/vim-textobj-user'
 Plug 'neoclide/coc.nvim', {'branch': 'release', 'do': 'yarn install --frozen-lockfile'}
 Plug 'nvim-lua/plenary.nvim'
-Plug 'nvim-telescope/telescope.nvim', { 'tag': '0.1.0' }
+Plug 'nvim-telescope/telescope.nvim', { 'tag': 'v*' }
 Plug 'rhysd/vim-textobj-ruby'
 Plug 'tpope/vim-bundler'
 Plug 'tpope/vim-eunuch'
