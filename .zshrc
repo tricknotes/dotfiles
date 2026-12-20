@@ -22,7 +22,7 @@ alias nom='npm cache clear && rm -rf node_modules && npm install'
 alias nombom='npm cache clear && bower cache clean && rm -rf node_modules bower_components && npm install && bower install'
 
 alias -g C="| pbcopy"
-alias -g J="| json"
+alias -g J="| jq ."
 alias -g L="| lv"
 alias -g V='| vi -R -'
 
@@ -53,6 +53,10 @@ function vcs_info_with_color() {
     echo "%{${fg[green]}%}[%{${reset_color}%}%{${fg[green]}%}${vcs_info_msg_0_}%{${reset_color}%}%{${fg[green]}%}]%{${reset_color}%}"
   fi
 }
+
+# Keep only the first occurrence of each PATH entry: brew shellenv and the like run
+# again here after ~/.zprofile, and in shells started from another shell.
+typeset -U path
 
 # Homebrew: Apple Silicon, Intel macOS, Linux
 for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
@@ -128,13 +132,13 @@ if [[ -n $HOMEBREW_PREFIX && -r $HOMEBREW_PREFIX/etc/profile.d/z.sh ]]; then
 fi
 ## Go
 export GOPATH=~
-PATH=$PATH:$GOPATH/bin
+[[ -d $GOPATH/bin ]] && path+=($GOPATH/bin)
 ## Git
 export EDITOR=nvim # not `vi`
 ## Packages installed via brew
 export PATH=/usr/local/bin:$PATH
-export PATH="$HOME/.yarn/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
+[[ -d ~/.yarn/bin ]] && path=(~/.yarn/bin $path)
+[[ -d ~/.local/bin ]] && path=(~/.local/bin $path)
 
 # Per-OS and WSL settings. Loaded before compinit so that they can extend fpath.
 # DOTFILES is the repository this file is symlinked from.
