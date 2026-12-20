@@ -30,10 +30,14 @@ brew "fb303"
 brew "edencommon"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
 # Foreman in Go for Procfile-based application management
 brew "forego"
+# Command-line fuzzy finder written in Go
+brew "fzf"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
 # Interact with Google Gemini AI models from the command-line
@@ -44,6 +48,8 @@ brew "gh"
 brew "ghq"
 # Distributed revision control system
 brew "git"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
 # OpenType text shaping engine
 brew "harfbuzz"
 # Package compiler and linker metadata toolkit
@@ -114,6 +120,10 @@ brew "yq"
 brew "z"
 # Additional completion definitions for zsh
 brew "zsh-completions"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
 # Everything you need to get started with Heroku
 brew "heroku/brew/heroku"
 # Securely stores and accesses AWS credentials in a development environment
