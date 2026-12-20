@@ -10,7 +10,7 @@ $ bin/setup
 $ bin/provision-macos
 ```
 
-Installs Homebrew if missing and the packages in `Brewfile`. Run it again after changing `Brewfile`.
+Installs Homebrew if missing and the packages in `macos/Brewfile`. Run it again after changing anything under `macos/`.
 
 ## WSL (Ubuntu)
 ```

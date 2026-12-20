@@ -1,11 +1,12 @@
 #!/bin/bash
-# Provision macOS: Homebrew and the packages in Brewfile. Safe to run again;
-# brew bundle installs only what is missing from Brewfile.
+# Provision macOS: Homebrew and the packages in macos/Brewfile. Safe to run again;
+# brew bundle installs only what is missing from macos/Brewfile.
 #
 # Run as the normal user (not with sudo).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+MACOS_DIR=$ROOT/macos
 
 if [[ $EUID -eq 0 ]]; then
   echo "Run as the normal user, not with sudo: Homebrew refuses to run as root." >&2
@@ -30,6 +31,6 @@ if [[ ! -x $BREW ]]; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 eval "$($BREW shellenv)"
-brew bundle --file "$ROOT/Brewfile"
+brew bundle --file "$MACOS_DIR/Brewfile"
 
 step "Done"

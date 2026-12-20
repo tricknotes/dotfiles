@@ -1,3 +1,5 @@
+# Homebrew packages for macOS. Applied by bin/provision-macos with `brew bundle`.
+
 tap "heroku/brew", trusted: true
 
 # General-purpose data compression with high compression ratio
