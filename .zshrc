@@ -122,7 +122,7 @@ if (( $+commands[rbenv] )); then
 fi
 ## pyenv
 export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+[[ -d $PYENV_ROOT/bin ]] && path=($PYENV_ROOT/bin $path)
 if (( $+commands[pyenv] )); then
   eval "$(pyenv init - zsh)"
 fi
@@ -136,7 +136,7 @@ export GOPATH=~
 ## Git
 export EDITOR=nvim # not `vi`
 ## Packages installed via brew
-export PATH=/usr/local/bin:$PATH
+path=(/usr/local/bin $path)
 [[ -d ~/.yarn/bin ]] && path=(~/.yarn/bin $path)
 [[ -d ~/.local/bin ]] && path=(~/.local/bin $path)
 
