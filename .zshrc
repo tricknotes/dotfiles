@@ -1,3 +1,8 @@
+# Locale
+# On macOS, gettext falls back to the system language when no locale variable is set.
+# Plain C would also make the character encoding ASCII and break Japanese text.
+export LANG=C.UTF-8
+
 # Prompt
 setopt prompt_subst
 setopt prompt_percent
